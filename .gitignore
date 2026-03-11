@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+dist/
+build/
+*.whl
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment & secrets
+.env
+*.pem
+
+# Project-specific
+Claude.md
+models/
+checkpoints/
+logs/
+data/training/traces_raw/*.json
+data/training/traces_raw/*.jsonl
+data/training/traces_processed/*.json
+data/training/traces_processed/*.jsonl
+data/benchmark/corpora/*.pdf
+
+# Qdrant local storage
+qdrant_storage/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Ruff
+.ruff_cache/
+
+# pytest
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Jupyter
+.ipynb_checkpoints/

@@ -1,0 +1,8 @@
+FROM vllm/vllm-openai:latest
+
+ENV MODEL_NAME="mit-oasys/rlm-qwen3-8b-v0.1"
+
+EXPOSE 8000
+
+ENTRYPOINT ["python", "-m", "vllm.entrypoints.openai.api_server"]
+CMD ["--model", "mit-oasys/rlm-qwen3-8b-v0.1", "--port", "8000", "--dtype", "auto", "--max-model-len", "32768"]

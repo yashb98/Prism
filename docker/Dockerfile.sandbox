@@ -1,0 +1,10 @@
+FROM python:3.11-slim
+
+# Pre-install packages the root model's REPL code commonly uses.
+# The RLM library executes LLM-generated Python inside this container.
+RUN pip install --no-cache-dir \
+    httpx \
+    requests \
+    numpy
+
+WORKDIR /workspace

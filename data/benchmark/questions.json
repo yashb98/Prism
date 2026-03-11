@@ -1,0 +1,82 @@
+[
+  {
+    "id": "q001",
+    "question": "What is the core mechanism of the Recursive Language Model (RLM) paradigm, and how does it differ from standard chain-of-thought prompting?",
+    "ground_truth": "The RLM paradigm treats a language model paired with a REPL as a recursive function. The root model writes executable Python code that can call sub-LMs via llm_query(), process their outputs, and iterate. Unlike chain-of-thought which generates text reasoning steps, RLM generates actual executable code that runs in a sandbox, enabling programmatic decomposition of problems.",
+    "corpus_arxiv_ids": ["2512.24601"],
+    "difficulty": "single-fact",
+    "expected_decomposition": false
+  },
+  {
+    "id": "q002",
+    "question": "How does the RLM approach handle documents that exceed a single model's context window?",
+    "ground_truth": "The root model writes REPL code that chunks the large document into manageable segments, processes each chunk through sub-LM calls, and then synthesises the partial results. This allows processing of corpora exceeding 1M tokens despite individual model context limits of 32K-128K tokens.",
+    "corpus_arxiv_ids": ["2512.24601"],
+    "difficulty": "single-fact",
+    "expected_decomposition": false
+  },
+  {
+    "id": "q003",
+    "question": "Compare the RLM paradigm with the Chain-of-Agents approach for handling long-context tasks. What are the key architectural differences?",
+    "ground_truth": "RLM uses a single root model that writes executable code in a REPL to orchestrate sub-LM calls programmatically, while Chain-of-Agents uses a pipeline of specialised LLM agents that pass information sequentially. RLM's approach is more flexible since the root model can dynamically decide its decomposition strategy through code, whereas Chain-of-Agents uses a fixed pipeline structure.",
+    "corpus_arxiv_ids": ["2512.24601"],
+    "difficulty": "comparison",
+    "expected_decomposition": true
+  },
+  {
+    "id": "q004",
+    "question": "What role does test-time compute scaling play in the theoretical justification for recursive language models?",
+    "ground_truth": "Test-time compute scaling, as described by Snell et al., shows that spending more compute at inference time (through techniques like recursion and iterative refinement) can be more efficient than scaling model parameters. RLM leverages this by using recursive sub-LM calls to spend more compute on harder problems at inference time, achieving better results than simply using a larger model directly.",
+    "corpus_arxiv_ids": ["2512.24601"],
+    "difficulty": "multi-hop",
+    "expected_decomposition": true
+  },
+  {
+    "id": "q005",
+    "question": "What are the key findings on when RLM outperforms direct long-context inference?",
+    "ground_truth": "RLM shows the largest improvements on tasks requiring multi-hop reasoning across large documents, summarisation of extensive corpora, and information extraction from noisy contexts. It performs comparably to direct inference on simple factual queries where the answer is locatable in a single passage. The advantage grows with corpus size.",
+    "corpus_arxiv_ids": ["2512.24601"],
+    "difficulty": "multi-hop",
+    "expected_decomposition": true
+  },
+  {
+    "id": "q006",
+    "question": "Describe the safety and sandboxing mechanisms used in the RLM framework for executing LLM-generated code.",
+    "ground_truth": "RLM executes LLM-generated code in isolated environments including Docker containers, Modal cloud sandboxes, and other isolation options. The local REPL restricts dangerous builtins like eval(), exec(), compile(), and globals(). The sandbox provides a temporary directory and captures stdout/stderr. Sub-LM calls are bridged through an HTTP proxy from inside the container to the host.",
+    "corpus_arxiv_ids": ["2512.24601"],
+    "difficulty": "single-fact",
+    "expected_decomposition": false
+  },
+  {
+    "id": "q007",
+    "question": "How does process-level verification (step-by-step monitoring) improve the reliability of recursive reasoning in LLMs?",
+    "ground_truth": "Process-level verification, as proposed by Lightman et al., evaluates each intermediate reasoning step rather than only the final answer. Applied to RLM, this means logging and verifying each REPL iteration, each sub-LM call, and each code execution. This enables early detection of errors in the decomposition process and provides a complete audit trail for debugging incorrect answers.",
+    "corpus_arxiv_ids": ["2512.24601"],
+    "difficulty": "multi-hop",
+    "expected_decomposition": true
+  },
+  {
+    "id": "q008",
+    "question": "What are the limitations of the current RLM implementation, particularly regarding recursion depth?",
+    "ground_truth": "The current RLM implementation supports only max_depth=1, meaning sub-LM calls cannot themselves launch further recursive calls. The root model can make many flat sub-calls through its REPL code, but true nested recursion where a sub-model spawns its own sub-models is not yet supported. Deep recursion (depth > 1) is listed as future work.",
+    "corpus_arxiv_ids": ["2512.24601"],
+    "difficulty": "single-fact",
+    "expected_decomposition": false
+  },
+  {
+    "id": "q009",
+    "question": "Summarise the methodology sections across the RLM paper and the Corrective RAG (CRAG) paper. What retrieval patterns do they share?",
+    "ground_truth": "Both papers employ retrieval-augmented generation but with self-correction mechanisms. RLM's root model retrieves context and iteratively refines its decomposition strategy based on intermediate results from the REPL. CRAG introduces a corrective step that evaluates retrieved documents for relevance before generation, triggering web search for additional context when retrieval quality is low. Both share the pattern of evaluating retrieval quality and adapting the generation strategy accordingly.",
+    "corpus_arxiv_ids": ["2512.24601"],
+    "difficulty": "comparison",
+    "expected_decomposition": true
+  },
+  {
+    "id": "q010",
+    "question": "What hardware requirements and inference optimisations are recommended for deploying RLM with a local sub-LM?",
+    "ground_truth": "For local deployment, the RLM authors recommend serving the sub-LM via vLLM with PagedAttention for efficient KV cache management. An 8B parameter model like Qwen3-8B requires approximately 16GB VRAM in FP16 or can be quantised to 4-bit (AWQ/GPTQ) to fit on 8-10GB VRAM GPUs like a T4. The root model (a larger API-based model) handles orchestration while the local sub-LM handles the high-volume sub-calls at zero marginal cost.",
+    "corpus_arxiv_ids": ["2512.24601"],
+    "difficulty": "single-fact",
+    "expected_decomposition": false
+  }
+]
